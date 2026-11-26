@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for wifeey</title>
+<style>
+  :root {
+    --night-1: #040816;
+    --night-2: #0a1838;
+    --ink: #e8eeff;
+    --glow: #9fb8ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: radial-gradient(ellipse at 50% 0%, var(--night-2), var(--night-1) 75%);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    overflow: hidden;
+  }
+
+  #stars {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  #rain {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.3;
+    transition: opacity 3s ease;
+  }
+  .drop {
+    position: absolute;
+    top: -15%;
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(transparent, rgba(190, 210, 255, 0.7));
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(125vh); }
+  }
+
+  /* ---------- Opening screen ---------- */
+  #intro {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2.2rem;
+    z-index: 5;
+    padding: 2rem;
+    text-align: center;
+    transition: opacity 1.4s ease, visibility 1.4s;
+  }
+  #intro.gone { opacity: 0; visibility: hidden; }
+
+  #intro h1 {
+    font-weight: normal;
+    font-size: clamp(2.8rem, 11vw, 5.5rem);
+    letter-spacing: 0.12em;
+    color: #fff;
+    text-shadow: 0 0 35px rgba(159, 184, 255, 0.55);
+    opacity: 0;
+    animation: rise 2.2s ease 0.4s forwards;
+  }
+  #intro p {
+    font-style: italic;
+    color: var(--glow);
+    opacity: 0;
+    animation: rise 2.2s ease 1.4s forwards;
+  }
+
+  .btn {
+    font: inherit;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    background: rgba(159, 184, 255, 0.08);
+    border: 1px solid rgba(159, 184, 255, 0.45);
+    border-radius: 40px;
+    padding: 0.9rem 1.8rem;
+    cursor: pointer;
+    opacity: 0;
+    animation: rise 2s ease 2.4s forwards;
+    transition: background 0.4s, box-shadow 0.4s, transform 0.3s;
+  }
+  .btn:hover, .btn:focus-visible {
+    background: rgba(159, 184, 255, 0.18);
+    box-shadow: 0 0 25px rgba(159, 184, 255, 0.35);
+    outline: none;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- Letter ---------- */
+  #letter {
+    position: fixed; inset: 0;
+    z-index: 3;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.5s ease, visibility 1.5s;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  #letter.active { opacity: 1; visibility: visible; }
+
+  #line {
+    max-width: 26ch;
+    font-size: clamp(1.4rem, 5vw, 2.1rem);
+    line-height: 1.55;
+    min-height: 4em;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.5s ease, transform 0.5s ease, filter 0.8s ease, text-shadow 0.8s ease;
+  }
+  #line.out { opacity: 0; transform: translateY(8px); }
+
+  #line.blurred {
+    filter: blur(9px);
+    color: rgba(232, 238, 255, 0.6);
+  }
+
+  #line.moment {
+    font-size: clamp(1.6rem, 6vw, 2.5rem);
+    color: #fff;
+    text-shadow: 0 0 22px rgba(159, 184, 255, 0.9), 0 0 50px rgba(159, 184, 255, 0.5);
+  }
+
+  #line.end {
+    font-size: clamp(2.6rem, 10vw, 4.5rem);
+    letter-spacing: 0.05em;
+    color: #fff;
+    text-shadow: 0 0 35px rgba(159, 184, 255, 0.8);
+  }
+
+  #clock {
+    position: fixed;
+    top: 1.5rem; right: 1.5rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.15em;
+    color: var(--glow);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    z-index: 4;
+  }
+  #clock.show { opacity: 0.85; }
+
+  #hint {
+    position: fixed;
+    bottom: 2rem; left: 0; right: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(159, 184, 255, 0.5);
+    transition: opacity 0.8s;
+    z-index: 4;
+  }
+  #hint.hidden { opacity: 0; }
+
+  #again {
+    position: fixed;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.5s ease, visibility 1.5s;
+  }
+  #again.show { opacity: 1; visibility: visible; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drop { animation: none; opacity: 0; }
+    #intro h1, #intro p, .btn { animation: none; opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div id="rain"></div>
+
+<section id="intro">
+  <h1>wifeey</h1>
+  <p>two years, and still my favourite person</p>
+  <button class="btn" id="openBtn">Open something I made for you</button>
+</section>
+
+<div id="clock">3:00 AM</div>
+
+<section id="letter" aria-live="polite">
+  <div id="line"></div>
+</section>
+
+<div id="hint">tap to continue</div>
+
+<button class="btn" id="again">read it again</button>
+
+<script>
+  // The letter, exactly as written. The only change is that it's split into
+  // lines so each one gets its own moment on screen.
+  const letterLines = [
+    { t: "hey honeyy dr.. itz been 2 yrs darl,," },
+    { t: "hehee i still remeber tat day nov 26 it was raing af the clouds were grey we were preparign for our exam.." },
+    { t: "lol we still are till this date.." },
+    { t: "arun came he pushed me on u,, ananya pushed me on u.." },
+    { t: "tbh i dint hav a crush on u.", blur: true },
+    { t: "it was jus pure excitement of knwoing an girl actually loves me like lmao.." },
+    { t: "and even u dint hav a crush on me which is obvs.." },
+    { t: "but tat dint end there.." },
+    { t: "we talked through the nit.." },
+    { t: "we dint sleep.." },
+    { t: "we talked through the whole nit" },
+    { t: "those 3 am calls were jus the best moments of my life..", moment: true },
+    { t: "ill cherish em forever.." },
+    { t: "i still remeber how much happy i used to be when i get to know ill get to talk to u hehehee..." },
+    { t: "ik i told this lore a billion times but still they are my most happiest moments of my life.." },
+    { t: "ill never leave u hon no matter what throws at us" },
+    { t: "ur mine..", end: true }
+  ];
+
+  // ---------- Starfield ----------
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  let boost = 1;        // brightens when the 3 AM line appears
+  let targetBoost = 1;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth * devicePixelRatio;
+    canvas.height = window.innerHeight * devicePixelRatio;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    const count = Math.floor((window.innerWidth * window.innerHeight) / 4500);
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.3 + 0.2,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.6 + Math.random() * 1.2
+    }));
+  }
+
+  function drawStars(time) {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    boost += (targetBoost - boost) * 0.02;
+    for (const s of stars) {
+      const twinkle = 0.45 + 0.55 * Math.sin(time / 1000 * s.speed + s.phase);
+      const alpha = Math.min(1, twinkle * boost);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(220, 230, 255, ${alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(drawStars);
+  }
+
+  // ---------- Rain ----------
+  const rain = document.getElementById('rain');
+  for (let i = 0; i < 70; i++) {
+    const d = document.createElement('div');
+    d.className = 'drop';
+    d.style.left = Math.random() * 100 + '%';
+    d.style.animationDuration = (0.9 + Math.random() * 0.9) + 's';
+    d.style.animationDelay = (-Math.random() * 2) + 's';
+    d.style.opacity = 0.3 + Math.random() * 0.7;
+    rain.appendChild(d);
+  }
+
+  // ---------- Letter logic ----------
+  const intro = document.getElementById('intro');
+  const openBtn = document.getElementById('openBtn');
+  const letter = document.getElementById('letter');
+  const lineEl = document.getElementById('line');
+  const clock = document.getElementById('clock');
+  const hint = document.getElementById('hint');
+  const again = document.getElementById('again');
+
+  let index = -1;
+  let revealed = false;
+  let busy = false;
+  let started = false;
+
+  function render(idx) {
+    const item = letterLines[idx];
+    lineEl.className = '';
+    lineEl.textContent = item.t;
+    revealed = false;
+
+    if (item.blur) lineEl.classList.add('blurred');
+    if (item.moment) {
+      lineEl.classList.add('moment');
+      clock.classList.add('show');
+      targetBoost = 1.6;
+    }
+    if (item.end) {
+      lineEl.classList.add('end');
+      hint.classList.add('hidden');
+      again.classList.add('show');
+      targetBoost = 1.2;
+    }
+  }
+
+  function changeLine(idx) {
+    busy = true;
+    lineEl.classList.add('out');
+    setTimeout(() => {
+      render(idx);
+      requestAnimationFrame(() => lineEl.classList.remove('out'));
+      setTimeout(() => { busy = false; }, 500);
+    }, 500);
+  }
+
+  function next() {
+    if (busy) return;
+
+    const item = letterLines[index];
+
+    // A blurred line gets revealed on the first tap, then moves on.
+    if (item && item.blur && !revealed) {
+      revealed = true;
+      lineEl.classList.remove('blurred');
+      return;
+    }
+
+    if (index < letterLines.length - 1) {
+      index++;
+      changeLine(index);
+    }
+  }
+
+  openBtn.addEventListener('click', () => {
+    intro.classList.add('gone');
+    letter.classList.add('active');
+    hint.classList.remove('hidden');
+    setTimeout(() => {
+      started = true;
+      index = 0;
+      render(0);
+    }, 900);
+  });
+
+  letter.addEventListener('click', () => {
+    if (started) next();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!started) return;
+    if (['Space', 'Enter', 'ArrowRight'].includes(e.code)) {
+      e.preventDefault();
+      next();
+    }
+  });
+
+  again.addEventListener('click', (e) => {
+    e.stopPropagation();
+    again.classList.remove('show');
+    clock.classList.remove('show');
+    targetBoost = 1;
+    hint.classList.remove('hidden');
+    index = 0;
+    changeLine(0);
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  requestAnimationFrame(drawStars);
+</script>
+</body>
+</html>
